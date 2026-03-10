@@ -1,0 +1,35 @@
+[
+  {
+    "id": "u1",
+    "name": "Администратор",
+    "email": "admin@cpm.local",
+    "password": "admin",
+    "roles": [
+      "leader"
+    ],
+    "departmentId": "dep1",
+    "active": true
+  },
+  {
+    "id": "u2",
+    "name": "Менеджер проекта",
+    "email": "manager@cpm.local",
+    "password": "manager",
+    "roles": [
+      "manager"
+    ],
+    "departmentId": "dep1",
+    "active": true
+  },
+  {
+    "id": "u3",
+    "name": "Исполнитель",
+    "email": "executor@cpm.local",
+    "password": "executor",
+    "roles": [
+      "executor"
+    ],
+    "departmentId": "dep1",
+    "active": true
+  }
+]

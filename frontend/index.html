@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Z‑MADE CRM</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar">
+        <div class="logo">Z‑MADE CRM</div>
+        <nav>
+          <button data-view="dashboard" class="nav-button active">Дашборд</button>
+          <button data-view="tasks" class="nav-button">Задачи</button>
+          <button data-view="projects" class="nav-button">Проекты</button>
+          <button data-view="users" class="nav-button">Пользователи</button>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div id="current-user"></div>
+          <button id="logout-btn" class="secondary">Выйти</button>
+        </header>
+        <section id="login-view" class="card">
+          <h1>Вход в систему</h1>
+          <form id="login-form">
+            <label>
+              Email
+              <input type="email" name="email" value="admin@cpm.local" required />
+            </label>
+            <label>
+              Пароль
+              <input type="password" name="password" value="admin" required />
+            </label>
+            <button type="submit">Войти</button>
+            <p class="hint">
+              Демо‑пользователи:<br />
+              admin@cpm.local / admin (Руководитель)<br />
+              manager@cpm.local / manager (Менеджер проекта)<br />
+              executor@cpm.local / executor (Исполнитель)
+            </p>
+          </form>
+        </section>
+
+        <section id="dashboard-view" class="hidden">
+          <h1>Дашборд руководителя</h1>
+          <div class="grid">
+            <div class="card" id="kpi-tasks">
+              <h2>Статусы задач</h2>
+              <div id="status-list"></div>
+            </div>
+            <div class="card" id="kpi-overdue">
+              <h2>Просроченные задачи</h2>
+              <div id="overdue-count"></div>
+            </div>
+            <div class="card" id="kpi-workload">
+              <h2>Загрузка исполнителей</h2>
+              <div id="workload"></div>
+            </div>
+            <div class="card" id="kpi-speed">
+              <h2>Скорость выполнения</h2>
+              <div id="avg-duration"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="tasks-view" class="hidden">
+          <div class="header-row">
+            <h1>Задачи</h1>
+            <button id="create-task-btn">Новая задача</button>
+          </div>
+          <div class="card">
+            <div class="filters">
+              <select id="task-status-filter">
+                <option value="">Все статусы</option>
+                <option value="new">Новая</option>
+                <option value="in_progress">В работе</option>
+                <option value="review">На проверке</option>
+                <option value="done">Завершена</option>
+              </select>
+            </div>
+            <table id="tasks-table">
+              <thead>
+                <tr>
+                  <th>Задача</th>
+                  <th>Проект</th>
+                  <th>Исполнитель</th>
+                  <th>Статус</th>
+                  <th>Дедлайн</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="projects-view" class="hidden">
+          <div class="header-row">
+            <h1>Проекты</h1>
+            <button id="create-project-btn">Новый проект</button>
+          </div>
+          <div class="card">
+            <table id="projects-table">
+              <thead>
+                <tr>
+                  <th>Проект</th>
+                  <th>Заказчик</th>
+                  <th>Статус</th>
+                  <th>Приоритет</th>
+                  <th>Дедлайн</th>
+                  <th></th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="users-view" class="hidden">
+          <h1>Пользователи</h1>
+          <div class="card">
+            <table id="users-table">
+              <thead>
+                <tr>
+                  <th>Имя</th>
+                  <th>Email</th>
+                  <th>Роли</th>
+                  <th>Отдел</th>
+                  <th>Активен</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <dialog id="task-dialog">
+          <form method="dialog" id="task-form" class="dialog-body">
+            <h2 id="task-dialog-title">Новая задача</h2>
+            <input type="hidden" name="id" />
+            <label>
+              Название
+              <input type="text" name="title" required />
+            </label>
+            <label>
+              Описание
+              <textarea name="description" rows="3"></textarea>
+            </label>
+            <label>
+              Статус
+              <select name="status">
+                <option value="new">Новая</option>
+                <option value="in_progress">В работе</option>
+                <option value="review">На проверке</option>
+                <option value="done">Завершена</option>
+              </select>
+            </label>
+            <label>
+              Проект
+              <select name="projectId" id="task-project-select">
+                <option value="">Без проекта</option>
+              </select>
+            </label>
+            <label>
+              Приоритет
+              <select name="priority">
+                <option value="low">Низкий</option>
+                <option value="medium" selected>Средний</option>
+                <option value="high">Высокий</option>
+              </select>
+            </label>
+            <label>
+              Дедлайн
+              <input type="date" name="dueDate" />
+            </label>
+            <div class="comments-block">
+              <h3>Комментарии</h3>
+              <div id="task-comments-list" class="comments-list"></div>
+              <div class="comments-form">
+                <textarea name="newComment" rows="2" placeholder="Напишите комментарий..."></textarea>
+                <button type="button" id="add-comment-btn" class="secondary">Добавить комментарий</button>
+              </div>
+            </div>
+            <menu>
+              <button value="cancel" class="secondary">Отмена</button>
+              <button value="confirm" class="primary">Сохранить</button>
+            </menu>
+          </form>
+        </dialog>
+
+        <dialog id="project-dialog">
+          <form method="dialog" id="project-form" class="dialog-body">
+            <h2 id="project-dialog-title">Новый проект</h2>
+            <input type="hidden" name="id" />
+            <label>
+              Название
+              <input type="text" name="name" required />
+            </label>
+            <label>
+              Заказчик
+              <input type="text" name="customer" />
+            </label>
+            <label>
+              Статус
+              <select name="status">
+                <option value="active">Активен</option>
+                <option value="paused">На паузе</option>
+                <option value="done">Завершён</option>
+              </select>
+            </label>
+            <label>
+              Приоритет
+              <select name="priority">
+                <option value="low">Низкий</option>
+                <option value="medium" selected>Средний</option>
+                <option value="high">Высокий</option>
+              </select>
+            </label>
+            <label>
+              Дедлайн
+              <input type="date" name="deadline" />
+            </label>
+            <menu>
+              <button value="cancel" class="secondary">Отмена</button>
+              <button value="confirm" class="primary">Создать</button>
+            </menu>
+          </form>
+        </dialog>
+
+        <dialog id="leader-project-dialog">
+          <div class="dialog-body" id="leader-project-content"></div>
+        </dialog>
+      </main>
+    </div>
+
+    <script src="./app.js" defer></script>
+  </body>
+</html>
+

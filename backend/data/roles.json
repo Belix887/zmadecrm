@@ -1,0 +1,37 @@
+[
+  {
+    "id": "leader",
+    "name": "Руководитель",
+    "permissions": [
+      "*"
+    ]
+  },
+  {
+    "id": "manager",
+    "name": "Менеджер проекта",
+    "permissions": [
+      "project:read",
+      "project:write",
+      "task:read",
+      "task:write",
+      "user:read",
+      "dashboard:read"
+    ]
+  },
+  {
+    "id": "executor",
+    "name": "Исполнитель",
+    "permissions": [
+      "task:read:self",
+      "task:write:self"
+    ]
+  },
+  {
+    "id": "observer",
+    "name": "Наблюдатель",
+    "permissions": [
+      "project:read",
+      "task:read"
+    ]
+  }
+]
